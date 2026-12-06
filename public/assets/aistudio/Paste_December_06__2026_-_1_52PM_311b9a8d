@@ -1,0 +1,1035 @@
+Here's everything, plain text. Save each into the paths shown.
+
+**`index.html`**
+
+```html
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FF5A00">
+<title>Epassi – prototyyppi</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="screen" id="screen">
+      <div class="statusbar">
+        <span id="clock">22.30</span>
+        <span class="right">
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="#15181B"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.6" y="6" width="3" height="6" rx="1"/><rect x="9.2" y="3" width="3" height="9" rx="1"/><rect x="13.8" y="0" width="3" height="12" rx="1"/></svg>
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="#15181B"><path d="M8 11.2 1 4.6A9.6 9.6 0 0 1 15 4.6L8 11.2Z" opacity=".95"/></svg>
+          <svg width="24" height="12" viewBox="0 0 24 12"><rect x="0.6" y="1.6" width="19" height="8.8" rx="2.6" fill="none" stroke="#15181B" stroke-opacity=".4"/><rect x="2.4" y="3.4" width="14" height="5.2" rx="1.4" fill="#15181B"/><path d="M21.4 4.6v2.8a2 2 0 0 0 0-2.8Z" fill="#15181B" fill-opacity=".5"/></svg>
+        </span>
+      </div>
+      <div class="main" id="app"></div>
+      <div id="tabbarSlot"></div>
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
+```
+
+**`styles.css`**
+
+```css
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+.stage{display:flex;justify-content:center;padding:14px 0 30px;}
+.phone{width:404px;background:#fff;border-radius:46px;padding:9px;box-shadow:0 30px 80px rgba(0,0,0,.30),0 0 0 1px rgba(0,0,0,.12);}
+.screen{width:100%;height:842px;border-radius:38px;overflow:hidden;background:#fff;display:flex;flex-direction:column;position:relative;
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#15181B;
+  --o:#FF5A00;--o2:#FF8A1F;--ink:#15181B;--mut:#6E747B;--line:#ECEDEF;--soft:#F6F7F8;--grn:#0E9F52;}
+
+.statusbar{height:46px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 6px;font-size:13.5px;font-weight:600;letter-spacing:.2px;flex:0 0 auto;color:#15181B;background:#fff;z-index:4;}
+.statusbar .right{display:flex;align-items:center;gap:5px;}
+.main{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;background:#fff;position:relative;}
+.main::-webkit-scrollbar{display:none;}
+
+.pad{padding:0 18px;}
+.h1{font-size:27px;font-weight:800;letter-spacing:-.9px;line-height:1.12;}
+.sec{display:flex;align-items:baseline;justify-content:space-between;padding:22px 18px 10px;}
+.sec h2{font-size:15.5px;font-weight:800;letter-spacing:-.2px;margin:0;}
+.sec a{font-size:12.5px;font-weight:700;color:var(--o);text-decoration:none;cursor:pointer;}
+.muted{color:var(--mut);}
+.tap{cursor:pointer;transition:transform .08s ease, opacity .12s;}
+.tap:active{transform:scale(.975);opacity:.85;}
+
+.logo{display:inline-flex;align-items:flex-end;gap:2px;font-weight:900;font-size:23px;letter-spacing:-1.4px;color:var(--o);line-height:1;}
+.logo .dot{width:6px;height:6px;border-radius:50%;background:var(--o);margin-bottom:13px;}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:8px 18px 14px;}
+.ava{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#FFB37A,#FF5A00);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13.5px;letter-spacing:-.3px;}
+.iconbtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:#fff;position:relative;}
+.iconbtn .ping{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--o);border:1.5px solid #fff;}
+.row{display:flex;align-items:center;gap:10px;}
+
+.balwrap{margin:0 18px;border-radius:24px;position:relative;overflow:hidden;background:linear-gradient(135deg,#FF7A12 0%,#FF5A00 52%,#F04A00 100%);color:#fff;padding:18px 18px 16px;box-shadow:0 14px 30px rgba(255,90,0,.28);}
+.balwrap .pat{position:absolute;inset:0;opacity:.5;}
+.balwrap .lbl{font-size:12px;font-weight:600;opacity:.92;position:relative;}
+.balwrap .amt{font-size:36px;font-weight:800;letter-spacing:-1.6px;margin-top:2px;position:relative;}
+.balwrap .foot{display:flex;align-items:center;justify-content:space-between;margin-top:14px;position:relative;}
+.balwrap .chip{font-size:11.5px;font-weight:700;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.3);padding:6px 10px;border-radius:99px;}
+.balwrap .paybtn{background:#fff;color:var(--o);font-weight:800;font-size:14px;border:0;border-radius:99px;padding:11px 22px;display:flex;align-items:center;gap:7px;box-shadow:0 6px 14px rgba(0,0,0,.16);cursor:pointer;}
+
+.blist{margin:2px 18px 0;border:1px solid var(--line);border-radius:20px;overflow:hidden;}
+.brow{display:flex;align-items:center;gap:12px;padding:13px 14px;background:#fff;border-bottom:1px solid var(--line);}
+.brow:last-child{border-bottom:0;}
+.bico{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto;}
+.brow .nm{font-size:14.5px;font-weight:700;letter-spacing:-.15px;}
+.brow .sub{font-size:11.5px;color:var(--mut);margin-top:1px;}
+.brow .val{margin-left:auto;font-size:14.5px;font-weight:800;letter-spacing:-.3px;}
+.brow .chev{color:#C3C7CC;margin-left:6px;}
+
+.mrow{display:flex;align-items:center;gap:12px;padding:12px 18px;cursor:pointer;}
+.mico{width:42px;height:42px;border-radius:13px;background:var(--soft);display:grid;place-items:center;font-weight:800;font-size:15px;color:#4A5058;flex:0 0 auto;}
+.mrow .nm{font-size:14px;font-weight:700;letter-spacing:-.15px;}
+.mrow .sub{font-size:11.5px;color:var(--mut);margin-top:2px;}
+.mrow .val{margin-left:auto;font-size:12px;font-weight:800;letter-spacing:-.3px;text-align:right;color:var(--o);}
+
+.tabbar{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:rgba(255,255,255,.97);padding:8px 6px 22px;}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:#9AA0A6;padding:4px 0;cursor:pointer;}
+.tab.on{color:var(--o);}
+.tab svg{width:23px;height:23px;}
+
+.sheet{position:absolute;top:46px;left:0;right:0;bottom:0;background:#fff;display:flex;flex-direction:column;z-index:20;animation:up .26s cubic-bezier(.22,1,.36,1);}
+@keyframes up{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+.sh-top{display:flex;align-items:center;gap:12px;padding:10px 18px 8px;}
+.xbtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;flex:0 0 auto;cursor:pointer;}
+.sh-title{font-size:17px;font-weight:800;letter-spacing:-.4px;}
+.pill{margin-left:auto;background:var(--o);color:#fff;font-size:13px;font-weight:800;padding:8px 13px;border-radius:99px;display:flex;align-items:center;gap:6px;letter-spacing:-.2px;}
+
+.search{margin:10px 18px;display:flex;align-items:center;gap:9px;background:var(--soft);border-radius:14px;padding:11px 13px;}
+.search input{border:0;background:transparent;font:inherit;font-size:14px;outline:none;width:100%;color:var(--ink);}
+.search input::placeholder{color:#9AA0A6;}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 18px 12px;scrollbar-width:none;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font-size:12.5px;font-weight:700;color:#3B4048;display:flex;align-items:center;gap:6px;cursor:pointer;}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff;}
+
+.amount-box{padding:6px 18px 0;text-align:center;}
+.amount{font-size:52px;font-weight:800;letter-spacing:-2.6px;line-height:1;}
+.amount .cur{font-size:26px;font-weight:800;letter-spacing:-1px;}
+.amount-hint{font-size:12.5px;color:var(--mut);margin-top:8px;min-height:18px;}
+.amount-hint.warn{color:#D93A00;}
+
+.quick{display:flex;gap:8px;justify-content:center;margin:12px 0 2px;}
+.quick button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 15px;font:inherit;font-size:12.5px;font-weight:700;color:#3B4048;cursor:pointer;}
+
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:8px 22px 0;}
+.keypad button{border:0;background:#fff;font:inherit;font-size:23px;font-weight:600;padding:12px 0;border-radius:14px;letter-spacing:-.5px;cursor:pointer;}
+.keypad button:active{background:#F1F2F3;}
+.keypad .bs{display:grid;place-items:center;}
+
+.cta{margin:auto 18px 26px;background:var(--o);color:#fff;border:0;border-radius:16px;padding:17px;font:inherit;font-size:16px;font-weight:800;letter-spacing:-.2px;width:calc(100% - 36px);box-shadow:0 12px 24px rgba(255,90,0,.28);cursor:pointer;}
+.cta:disabled{background:#EDEEF0;color:#A5AAB0;box-shadow:none;}
+.cta.ghost{background:var(--soft);color:var(--ink);box-shadow:none;}
+
+.sumcard{margin:6px 18px;border:1px solid var(--line);border-radius:20px;overflow:hidden;}
+.sumrow{display:flex;justify-content:space-between;gap:14px;padding:14px 16px;border-bottom:1px solid var(--line);font-size:13.5px;}
+.sumrow:last-child{border-bottom:0;}
+.sumrow .k{color:var(--mut);font-weight:500;}
+.sumrow .v{font-weight:700;text-align:right;}
+.sumrow.tot .v{font-weight:800;font-size:16px;}
+
+.slide{margin:auto 18px 26px;height:60px;border-radius:99px;background:#FFE7D8;position:relative;overflow:hidden;user-select:none;touch-action:none;flex:0 0 auto;}
+.slide .fill{position:absolute;top:0;bottom:0;left:0;width:0;background:linear-gradient(90deg,#FF7A12,#FF5A00);}
+.slide .lbl{position:absolute;inset:0;display:grid;place-items:center;font-size:14.5px;font-weight:800;color:#D24900;letter-spacing:-.2px;pointer-events:none;}
+.slide .knob{position:absolute;top:5px;left:5px;width:50px;height:50px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.18);}
+
+.proc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;}
+.spin{width:54px;height:54px;border-radius:50%;border:3.5px solid #FFE0CC;border-top-color:var(--o);animation:sp .8s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.success{display:flex;flex-direction:column;min-height:100%;background:#fff;position:relative;}
+.suc-top{display:flex;align-items:center;justify-content:space-between;padding:12px 20px 0;}
+.suc-logo{text-align:center;padding:16px 0 0;}
+.suc-mid{text-align:center;padding:22px 24px 0;}
+.checkline{font-size:11px;font-weight:800;letter-spacing:1.6px;color:var(--o);display:flex;align-items:center;justify-content:center;gap:7px;}
+.merchant{font-size:23px;font-weight:800;letter-spacing:-.9px;line-height:1.2;margin-top:16px;}
+.bigamt{font-size:44px;font-weight:800;letter-spacing:-2px;margin-top:14px;}
+.kuitlink{display:inline-flex;align-items:center;gap:5px;margin-top:14px;font-size:13.5px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+.details{margin:24px 20px 0;border-top:1px solid var(--line);}
+.drow{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12.5px;}
+.drow .k{color:var(--mut);font-weight:500;}
+.drow .v{font-weight:800;text-align:right;letter-spacing:.2px;}
+.drow .v.grn{color:var(--grn);}
+.suc-foot{flex:1;min-height:26px;}
+.sucpat{position:absolute;left:0;right:0;bottom:0;height:104px;pointer-events:none;}
+
+.rcpt{flex:1;overflow-y:auto;scrollbar-width:none;padding-bottom:24px;}
+.rcpt::-webkit-scrollbar{display:none;}
+.rcpt-h{text-align:center;padding:14px 22px 0;}
+.rcpt-h .m{font-size:19px;font-weight:800;letter-spacing:-.5px;}
+.rcpt-h .a{font-size:12px;color:var(--mut);margin-top:4px;}
+.rcpt-line{display:flex;justify-content:space-between;padding:9px 22px;font-size:13px;gap:14px;}
+.rcpt-line .k{color:var(--mut);}
+.rcpt-sep{border-top:1px dashed #D9DCE0;margin:14px 22px;}
+.rcpt-total{display:flex;justify-content:space-between;padding:6px 22px 0;font-size:17px;font-weight:800;}
+.rcpt-note{margin:18px 22px 0;background:var(--soft);border-radius:14px;padding:13px;font-size:11.5px;color:var(--mut);line-height:1.5;}
+
+.vcard{margin:6px 18px;border-radius:24px;background:linear-gradient(140deg,#FF7A12,#F04A00);color:#fff;padding:18px;position:relative;overflow:hidden;box-shadow:0 18px 34px rgba(240,74,0,.3);}
+.vcard .pat{position:absolute;inset:0;opacity:.45;}
+.vcard .nm{font-size:17px;font-weight:800;letter-spacing:-.3px;position:relative;margin-top:64px;}
+.vcard .id{font-size:11px;opacity:.85;letter-spacing:1.4px;position:relative;margin-top:4px;}
+.vcard .qrmini{position:absolute;right:16px;top:16px;background:#fff;border-radius:12px;padding:7px;}
+.qrbig{width:100%;display:grid;place-items:center;padding:22px 0;}
+
+.phead{display:flex;align-items:center;gap:14px;padding:6px 18px 4px;}
+.pava{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#FFB37A,#FF5A00);color:#fff;display:grid;place-items:center;font-weight:800;font-size:21px;}
+.bar{height:7px;border-radius:99px;background:#EDEEF0;overflow:hidden;margin-top:7px;}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--o);}
+.srow{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600;cursor:pointer;gap:12px;}
+.sw{width:46px;height:27px;border-radius:99px;background:#DDE0E3;position:relative;transition:background .18s;flex:0 0 auto;}
+.sw.on{background:var(--o);}
+.sw i{position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:left .18s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.sw.on i{left:22px;}
+
+.toast{position:absolute;left:50%;bottom:104px;transform:translate(-50%,20px);background:#15181B;color:#fff;font-size:12.5px;font-weight:600;padding:11px 16px;border-radius:99px;opacity:0;transition:.25s;z-index:60;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.25);}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+
+.login{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 30px;text-align:center;gap:8px;}
+.login .logo{font-size:36px;letter-spacing:-2px;}
+.login .logo .dot{margin-bottom:21px;width:9px;height:9px;}
+.login p{font-size:13.5px;color:var(--mut);margin:14px 0 24px;line-height:1.5;}
+.demo-note{margin:14px 18px 24px;text-align:center;font-size:11px;color:#9AA0A6;line-height:1.5;}
+.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;max-width:270px;}
+.pinpad button{border:0;background:var(--soft);border-radius:50%;height:60px;font:inherit;font-size:22px;font-weight:600;cursor:pointer;}
+.pinpad button:active{background:#E7E9EB;}
+.pinpad .bs{display:grid;place-items:center;background:transparent;}
+.dots{display:flex;gap:14px;}
+.dots i{width:15px;height:15px;border-radius:50%;border:1.6px solid #C9CDD2;}
+.dots i.f{background:var(--o);border-color:var(--o);}
+
+.mapwrap{position:relative;flex:1;margin:6px 18px 14px;border-radius:20px;background:#F2F4F1;overflow:hidden;border:1px solid var(--line);}
+.mapwrap svg.grid{position:absolute;inset:0;width:100%;height:100%;}
+.pin{position:absolute;transform:translate(-50%,-100%);cursor:pointer;}
+.pin b{display:block;width:30px;height:30px;border-radius:50% 50% 50% 6px;background:var(--o);transform:rotate(-45deg);box-shadow:0 4px 10px rgba(0,0,0,.25);display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800;}
+.pin b span{transform:rotate(45deg);}
+.pin.sel b{background:#15181B;transform:rotate(-45deg) scale(1.15);}
+.you{position:absolute;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;background:#1B76E8;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);}
+.mapcard{position:absolute;left:10px;right:10px;bottom:10px;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 10px 26px rgba(0,0,0,.18);display:flex;align-items:center;gap:10px;}
+.filerow{display:flex;align-items:center;gap:10px;padding:13px 14px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700;cursor:pointer;}
+.filerow:last-child{border-bottom:0;}
+.filerow .sz{margin-left:auto;font-size:11px;font-weight:500;color:var(--mut);}
+```
+
+**`app.js`**
+
+```js
+(function(){
+const LS='epassi_demo_v6';
+const fmt=n=>(n/100).toLocaleString('fi-FI',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const now=()=>new Date();
+const ME={lat:60.1699,lon:24.9384};
+
+const BEN=[
+ {id:'lunch',n:'Lounas',b:46000,lim:60000,used:14000,c:'#FF5A00',bg:'#FFF0E6',ic:'fork'},
+ {id:'culture',n:'Kulttuuri',b:6000,lim:20000,used:14000,c:'#7A3FF2',bg:'#F1EAFF',ic:'mask'},
+ {id:'sport',n:'Liikunta',b:4000,lim:20000,used:16000,c:'#0E9F52',bg:'#E7F7EE',ic:'dumbbell'},
+ {id:'well',n:'Hyvinvointi',b:2500,lim:15000,used:12500,c:'#E0407A',bg:'#FDE9F0',ic:'heart'},
+ {id:'commute',n:'Työmatka',b:1500,lim:10000,used:8500,c:'#1B76E8',bg:'#E7F0FD',ic:'bus'},
+ {id:'own',n:'OmaRaha',b:2000,lim:0,used:0,c:'#3B4048',bg:'#EFF0F2',ic:'wallet'}
+];
+const ICON={
+ fork:'<path d="M6 2v7a2 2 0 0 0 4 0V2M8 11v11M16 2c-1.6 0-2.5 2.4-2.5 5.5S14.4 13 16 13v9" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+ mask:'<path d="M4 4h7v6a3.5 3.5 0 0 1-7 0V4ZM13 4h7v6a3.5 3.5 0 0 1-7 0V4ZM7.5 6.5h.01M16.5 6.5h.01" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+ dumbbell:'<path d="M3 9v6M6.5 7v10M17.5 7v10M21 9v6M6.5 12h11" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round"/>',
+ heart:'<path d="M12 20s-7-4.4-7-9.2A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7 2.8C19 15.6 12 20 12 20Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/>',
+ bus:'<rect x="4" y="3" width="16" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M4 10h16M8 16v2M16 16v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ wallet:'<rect x="3" y="6" width="18" height="13" rx="3" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M3 10h18M16.5 14.5h1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
+};
+
+const MERCH=[
+ {n:"McDonald's Helsinki Ala-Tikkurila",a:'Ala-Tikkurilantie 2, 00620 Helsinki',c:'lunch',city:'Helsinki',lat:60.2495,lon:24.8740},
+ {n:'K-Market Kamppi',a:'Urho Kekkosen katu 1, 00100 Helsinki',c:'lunch',city:'Helsinki',lat:60.1678,lon:24.9318},
+ {n:'Unicafe Ylioppilastalo',a:'Mannerheimintie 3, 00100 Helsinki',c:'lunch',city:'Helsinki',lat:60.1696,lon:24.9400},
+ {n:'Espresso House Aleksanterinkatu',a:'Aleksanterinkatu 36, 00100 Helsinki',c:'lunch',city:'Helsinki',lat:60.1690,lon:24.9465},
+ {n:'Fazer Café Kluuvikatu',a:'Kluuvikatu 3, 00100 Helsinki',c:'lunch',city:'Helsinki',lat:60.1685,lon:24.9468},
+ {n:'3 Balance',a:'Helsinki',c:'well',city:'Helsinki',lat:60.1700,lon:24.9400},
+ {n:'101 Basketball Team Ry',a:'Helsinki',c:'sport',city:'Helsinki',lat:60.1834,lon:24.9257},
+ {n:'Finnkino Tennispalatsi',a:'Salomonkatu 15, 00100 Helsinki',c:'culture',city:'Helsinki',lat:60.1690,lon:24.9330},
+ {n:'Ateneum',a:'Kaivokatu 2, 00100 Helsinki',c:'culture',city:'Helsinki',lat:60.1703,lon:24.9443},
+ {n:'Kansallisooppera',a:'Helsinginkatu 58, 00251 Helsinki',c:'culture',city:'Helsinki',lat:60.1826,lon:24.9286},
+ {n:'EasyFit Kamppi',a:'Runeberginkatu 6, 00100 Helsinki',c:'sport',city:'Helsinki',lat:60.1680,lon:24.9270},
+ {n:'Uimahalli Yrjönkatu',a:'Yrjönkatu 21, 00100 Helsinki',c:'sport',city:'Helsinki',lat:60.1687,lon:24.9385},
+ {n:'Terveystalo Kamppi',a:'Jaakonkatu 3, 00100 Helsinki',c:'well',city:'Helsinki',lat:60.1665,lon:24.9310},
+ {n:'HSL Matkakortti',a:'Helsingin seutu',c:'commute',city:'Helsinki',lat:60.1712,lon:24.9410},
+ {n:'1-Zhuang Yuan Lou Ravintola',a:'Tampere',c:'lunch',city:'Tampere'},
+ {n:'1130211 Prisma Koivistonkylä',a:'Lempääläntie 21, 33820 Tampere',c:'lunch',city:'Tampere'},
+ {n:'Bacaro Doppio Tampere Sokos',a:'Tampere',c:'lunch',city:'Tampere'},
+ {n:'Kortteliravintola Kalevan Hertta Tampere',a:'Tampere',c:'lunch',city:'Tampere'},
+ {n:'Coffee House Tampere',a:'Tampere',c:'lunch',city:'Tampere'},
+ {n:'Puisto Ravintola Tampere',a:'Tampere',c:'lunch',city:'Tampere'},
+ {n:'10th planet Tampere',a:'Lempäälä',c:'sport',city:'Tampere'},
+ {n:'0510450 Ravintola Raveliini',a:'Kouvola',c:'lunch',city:'Kouvola'},
+ {n:'0510454 Lammenranta Kitchen & Bar',a:'Kouvola',c:'lunch',city:'Kouvola'},
+ {n:'1+1 Restaurant',a:'Kouvola',c:'lunch',city:'Kouvola'},
+ {n:'0510636 Tykkimäki Actionpark',a:'Kouvola',c:'sport',city:'Kouvola'},
+ {n:'0510880 Prisma Kouvola',a:'Tommolankatu 9, 45130 Kouvola',c:'well',city:'Kouvola'},
+ {n:'0524216 Amarillo Mikkeli',a:'Mikkeli',c:'lunch',city:'Mikkeli'},
+ {n:'0524220 Gastropub Eino',a:'Mikkeli',c:'lunch',city:'Mikkeli'},
+ {n:'0524235 Frans & Michelle Mikkeli',a:'Mikkeli',c:'lunch',city:'Mikkeli'},
+ {n:'0524254 Ravintola Greeneri',a:'Mikkeli',c:'lunch',city:'Mikkeli'},
+ {n:'0524264 Bistro Sisu Mikkeli',a:'Mikkeli',c:'lunch',city:'Mikkeli'},
+ {n:'101Brisket',a:'Mikkeli',c:'lunch',city:'Mikkeli'},
+ {n:'0524286 Ravintola Majakka',a:'Savonlinna',c:'lunch',city:'Savonlinna'},
+ {n:'0524295 Perlina di Castello Savonlinna',a:'Savonlinna',c:'lunch',city:'Savonlinna'},
+ {n:'0524296 Ravintola Muikkuterassi',a:'Savonlinna',c:'lunch',city:'Savonlinna'},
+ {n:'0530246 Kehruuhuone',a:'Lappeenranta',c:'lunch',city:'Lappeenranta'},
+ {n:'0530319 VENN Lappeenranta',a:'Lappeenranta',c:'lunch',city:'Lappeenranta'},
+ {n:'06 tori kebab pizzeria',a:'Pori',c:'lunch',city:'Pori'},
+ {n:'100Fit',a:'Pori',c:'well',city:'Pori'},
+ {n:'100-Askel',a:'Pori',c:'well',city:'Pori'},
+ {n:'0622113 Ravintola Sulo, Kajaani',a:'Kajaani',c:'lunch',city:'Kajaani'},
+ {n:'0622107 Rosso Kajaani',a:'Kajaani',c:'lunch',city:'Kajaani'},
+ {n:'0622260 Amarillo Vuokatti',a:'Sotkamo',c:'lunch',city:'Sotkamo'},
+ {n:'0622265 Kainuuravintola Kippo',a:'Sotkamo',c:'lunch',city:'Sotkamo'},
+ {n:'0643604 Ravintola Aittaranta',a:'Joensuu',c:'lunch',city:'Joensuu'},
+ {n:'0643618 Coffee House Joensuu',a:'Joensuu',c:'lunch',city:'Joensuu'},
+ {n:'0643623 Torero Joensuu',a:'Joensuu',c:'lunch',city:'Joensuu'},
+ {n:'013GYM',a:'Joensuu',c:'sport',city:'Joensuu'},
+ {n:'0643652 Koli Relax Spa',a:'Lieksa',c:'sport',city:'Lieksa'},
+ {n:'0643664 Ravintola Tervaskanto',a:'Lieksa',c:'lunch',city:'Lieksa'},
+ {n:'0643672 Ravintola Bomba',a:'Nurmes',c:'lunch',city:'Nurmes'},
+ {n:'0643673 Bomba Spa',a:'Nurmes',c:'sport',city:'Nurmes'},
+ {n:'005-Team ry',a:'Lahti',c:'sport',city:'Lahti'},
+ {n:'1st Gym Riihimäki',a:'Riihimäki',c:'sport',city:'Riihimäki'},
+ {n:'1st Gym Tervakoski',a:'Janakkala',c:'sport',city:'Janakkala'},
+ {n:'105 Dance Complex Oy',a:'Kotka',c:'sport',city:'Kotka'},
+ {n:'0510227 Prisma Kotka',a:'Hakamäentie 1, 48400 Kotka',c:'well',city:'Kotka'},
+ {n:'10Bikes eBike rental',a:'Turku',c:'sport',city:'Turku'},
+ {n:'100fysio',a:'Rauma',c:'sport',city:'Rauma'},
+ {n:'1 JES! Training',a:'Espoo',c:'sport',city:'Espoo'},
+ {n:'& Espoon teatteri',a:'Espoo',c:'culture',city:'Espoo'},
+ {n:'1:1 Diet Cambridge Corner',a:'Pietarsaari',c:'well',city:'Pietarsaari'},
+ {n:'1:1 Diet Cambridge Ohjelma Kuopio',a:'Kuopio',c:'well',city:'Kuopio'},
+ {n:'1:1 Diet Cambridge Ohjelma Oulu',a:'Oulu',c:'well',city:'Oulu'}
+];
+
+const dist=(m)=>{
+ if(!m.lat) return null;
+ const R=6371,dLat=(m.lat-ME.lat)*Math.PI/180,dLon=(m.lon-ME.lon)*Math.PI/180;
+ const a=Math.sin(dLat/2)**2+Math.cos(ME.lat*Math.PI/180)*Math.cos(m.lat*Math.PI/180)*Math.sin(dLon/2)**2;
+ return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+};
+const distStr=m=>{const d=dist(m);if(d==null)return m.city;return d<1?Math.round(d*1000)+' m':d.toFixed(1).replace('.',',')+' km';};
+
+function seed(){
+ const d=new Date(); const day=k=>{const x=new Date(d); x.setDate(x.getDate()-k); return x.toISOString();};
+ return {
+  user:{name:'Aino Mäkinen',emp:'Nordic Consulting Oy',eid:'FI-20441'},
+  ben:BEN.map(b=>({...b})),
+  settings:{push:true,bio:true,mail:false},
+  tx:[
+   {id:'t3',m:'K-Market Kamppi',a:'Urho Kekkosen katu 1',c:'lunch',amt:1240,t:day(0),code:'QKDR-9M2F1A'},
+   {id:'t2',m:'EasyFit Kamppi',a:'Runeberginkatu 6',c:'sport',amt:2900,t:day(1),code:'LWPT-4H8B7C'},
+   {id:'t1',m:'Finnkino Tennispalatsi',a:'Salomonkatu 15',c:'culture',amt:1550,t:day(3),code:'ZMXB-3K9D5E'}
+  ]
+ };
+}
+let S;
+try{ S=JSON.parse(localStorage.getItem(LS))||seed(); }catch(e){ S=seed(); }
+if(!S.ben||S.ben.length<6) S=seed();
+const save=()=>localStorage.setItem(LS,JSON.stringify(S));
+const total=()=>S.ben.reduce((s,b)=>s+b.b,0);
+const benOf=id=>S.ben.find(b=>b.id===id)||S.ben[0];
+
+let tab='home', stack=[], pay=null, cdTimer=null, mode='near', q='';
+
+const app=document.getElementById('app'), tabSlot=document.getElementById('tabbarSlot');
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function haptic(){ if(navigator.vibrate) navigator.vibrate(8); }
+function timeStr(dt){const d=new Date(dt);return d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+'.'+String(d.getMinutes()).padStart(2,'0')+'.'+String(d.getSeconds()).padStart(2,'0');}
+function code(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ',N='0123456789';let s='';for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];s+='-';for(let i=0;i<6;i++)s+=(Math.random()<.5?A:N)[Math.floor(Math.random()*10)];return s;}
+function ago(dt){const d=new Date(dt),n=now();const h=(n-d)/36e5;if(h<24)return 'Tänään '+String(d.getHours()).padStart(2,'0')+'.'+String(d.getMinutes()).padStart(2,'0');if(h<48)return 'Eilen';return d.getDate()+'.'+(d.getMonth()+1)+'.';}
+
+function go(t){tab=t;stack=[];render();}
+function render(){
+ app.scrollTop=0; tabSlot.innerHTML='';
+ if(stack.length){ stack[stack.length-1].render(); return; }
+ if(tab==='home')renderHome(); else if(tab==='card')renderCard(); else if(tab==='hist')renderHist(); else renderProfile();
+ renderTabs();
+}
+function renderTabs(){
+ tabSlot.innerHTML=`<div class="tabbar">
+  ${[['home','Etusivu','M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z'],['card','Kortti','M2 6.5h20v11H2zM2 10h20'],['hist','Maksut','M4 4h16v16H4zM8 9h8M8 13h8M8 17h5'],['prof','Profiili','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c0-4 3.6-6 8-6s8 2 8 6']]
+   .map(([k,l,d])=>`<div class="tab ${tab===k?'on':''}" data-tab="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="${d}"/></svg><span>${l}</span></div>`).join('')}
+ </div>`;
+ tabSlot.querySelectorAll('[data-tab]').forEach(el=>el.onclick=()=>{haptic();go(el.dataset.tab);});
+}
+
+function renderHome(){
+ const recent=S.tx.slice(0,3);
+ const near=MERCH.map((m,i)=>({m,i,d:dist(m)})).filter(o=>o.d!=null&&o.d<3).sort((a,b)=>a.d-b.d).slice(0,3);
+ app.innerHTML=`
+ <div class="topbar">
+   <div>
+     <div style="font-size:12px;color:var(--mut);font-weight:600;">Torstai 5. joulukuuta</div>
+     <div class="h1" style="font-size:24px;margin-top:2px;">Hei Aino</div>
+   </div>
+   <div class="row">
+     <div class="iconbtn tap" id="bell"><span class="ping"></span>
+       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#15181B" stroke-width="1.8"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z" stroke-linejoin="round"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
+     </div>
+     <div class="ava tap" id="avaBtn">AM</div>
+   </div>
+ </div>
+
+ <div class="balwrap">
+   <svg class="pat" viewBox="0 0 400 160" preserveAspectRatio="none"><g fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2"><circle cx="352" cy="-10" r="70"/><circle cx="352" cy="-10" r="105"/><circle cx="352" cy="-10" r="140"/><circle cx="20" cy="170" r="60"/><circle cx="20" cy="170" r="95"/></g></svg>
+   <div class="lbl">Käytettävissä yhteensä</div>
+   <div class="amt">${fmt(total())}</div>
+   <div class="foot">
+     <span class="chip">${S.ben.filter(b=>b.b>0).length} etua käytössä</span>
+     <button class="paybtn tap" id="payNow">
+       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 12h16M14 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>Maksa
+     </button>
+   </div>
+ </div>
+
+ <div class="sec"><h2>Edut</h2><a id="allBen">Kaikki</a></div>
+ <div class="blist">
+   ${S.ben.map(b=>`<div class="brow tap" data-ben="${b.id}">
+     <div class="bico" style="background:${b.bg};color:${b.c}"><svg width="21" height="21" viewBox="0 0 24 24">${ICON[b.ic]}</svg></div>
+     <div><div class="nm">${b.n}</div><div class="sub">${b.id==='own'?'Oma raha · täydennä milloin vain':'Voimassa 31.12.2026'}</div></div>
+     <div class="val">${fmt(b.b)}</div>
+     <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 5 7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   </div>`).join('')}
+ </div>
+
+ <div class="sec"><h2>Viimeisimmät maksut</h2><a id="allTx">Näytä kaikki</a></div>
+ ${recent.map(t=>txRow(t)).join('')}
+
+ <div class="sec"><h2>Lähellä sinua</h2><a id="mapLink">Kartta</a></div>
+ ${near.map(({m,i})=>`<div class="mrow" data-merch="${i}">
+   <div class="mico">${m.n[0]}</div>
+   <div><div class="nm">${m.n}</div><div class="sub">${m.a} · ${distStr(m)}</div></div>
+   <div class="val">Maksa</div>
+ </div>`).join('')}
+ <div style="height:18px"></div>`;
+
+ document.getElementById('payNow').onclick=()=>{haptic();openPay();};
+ document.getElementById('allTx').onclick=()=>go('hist');
+ document.getElementById('allBen').onclick=()=>go('card');
+ document.getElementById('avaBtn').onclick=()=>go('prof');
+ document.getElementById('bell').onclick=()=>toast('Ei uusia ilmoituksia');
+ document.getElementById('mapLink').onclick=()=>{haptic();openMap();};
+ app.querySelectorAll('[data-merch]').forEach(el=>el.onclick=()=>openPay(parseInt(el.dataset.merch)));
+ app.querySelectorAll('[data-ben]').forEach(el=>el.onclick=()=>{
+   if(el.dataset.ben==='own')return openTopup();
+   openPay(null,el.dataset.ben);
+ });
+ app.querySelectorAll('[data-tx]').forEach(el=>el.onclick=()=>openReceipt(el.dataset.tx));
+}
+
+function txRow(t){
+ const b=benOf(t.c);
+ return `<div class="mrow" data-tx="${t.id}">
+  <div class="mico" style="background:${b.bg};color:${b.c}"><svg width="20" height="20" viewBox="0 0 24 24">${ICON[b.ic]}</svg></div>
+  <div><div class="nm">${t.m}</div><div class="sub">${ago(t.t)} · ${b.n}</div></div>
+  <div class="val" style="color:var(--ink)">−${fmt(t.amt)}</div>
+ </div>`;
+}
+
+function renderCard(){
+ app.innerHTML=`
+ <div class="topbar"><div class="h1" style="font-size:26px;">Kortti</div><div class="iconbtn tap" id="info">?</div></div>
+ <div class="vcard">
+   <svg class="pat" viewBox="0 0 400 220" preserveAspectRatio="none"><g fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.2"><circle cx="360" cy="210" r="70"/><circle cx="360" cy="210" r="110"/></g></svg>
+   <div class="logo" style="color:#fff;font-size:21px;position:relative;">epassi<span class="dot" style="background:#fff;margin-bottom:12px"></span></div>
+   <div class="nm">${S.user.name}</div>
+   <div class="id">${S.user.eid}</div>
+   <div class="qrmini" id="qrMini"></div>
+ </div>
+ <div class="pad" style="margin-top:16px;display:flex;gap:10px;">
+   <button class="cta tap" id="showQR" style="margin:0;flex:1;padding:15px;font-size:14.5px;">Näytä koodi</button>
+   <button class="cta ghost tap" id="copyCard" style="margin:0;width:auto;padding:15px 18px;font-size:14.5px;">Kopioi</button>
+ </div>
+ <div class="sec"><h2>Kortin edut</h2></div>
+ <div class="blist">
+  ${S.ben.map(b=>`<div class="brow">
+    <div class="bico" style="background:${b.bg};color:${b.c}"><svg width="20" height="20" viewBox="0 0 24 24">${ICON[b.ic]}</svg></div>
+    <div><div class="nm">${b.n}</div><div class="sub">${b.lim?Math.round(b.used/100)+' € / '+Math.round(b.lim/100)+' € käytetty':'Henkilökohtainen saldo'}</div></div>
+    <div class="val">${fmt(b.b)}</div>
+  </div>`).join('')}
+ </div>
+ <div class="demo-note">Kortti on henkilökohtainen. Näytä koodi kassalla.</div>`;
+ document.getElementById('qrMini').appendChild(makeQR(64,'epassi-card'));
+ document.getElementById('showQR').onclick=()=>{haptic();openQR();};
+ document.getElementById('copyCard').onclick=()=>toast('Kortin numero kopioitu');
+ document.getElementById('info').onclick=()=>toast('Etuja voi käyttää vain sopimuskauppiailla');
+}
+
+function makeQR(size,seedStr){
+ const c=document.createElement('canvas'); c.width=c.height=size; c.style.width=size+'px'; c.style.height=size+'px';
+ const g=c.getContext('2d'), n=25, u=size/n;
+ g.fillStyle='#fff'; g.fillRect(0,0,size,size); g.fillStyle='#15181B';
+ let h=0; for(let i=0;i<seedStr.length;i++)h=(h*31+seedStr.charCodeAt(i))%9973;
+ const rnd=()=>{h=(h*1103515245+12345)%2147483648; return h/2147483648;};
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  if((x<7&&y<7)||(x>n-8&&y<7)||(x<7&&y>n-8))continue;
+  if(rnd()>.52) g.fillRect(x*u,y*u,u,u);
+ }
+ const finder=(x,y)=>{g.fillStyle='#15181B';g.fillRect(x*u,y*u,7*u,7*u);g.fillStyle='#fff';g.fillRect((x+1)*u,(y+1)*u,5*u,5*u);g.fillStyle='#15181B';g.fillRect((x+2)*u,(y+2)*u,3*u,3*u);};
+ finder(0,0);finder(n-7,0);finder(0,n-7);
+ return c;
+}
+
+function openQR(){
+ push({render(){
+  app.innerHTML=`<div class="sheet">
+   <div class="sh-top"><button class="xbtn" id="x">${xIcon()}</button><div class="sh-title">Maksukoodi</div><div class="pill">${fmt(total())}</div></div>
+   <div class="qrbig" id="qrbox"></div>
+   <div style="text-align:center;font-size:13px;color:var(--mut);padding:0 30px;line-height:1.5;">Näytä koodi kassalla.<br>Koodi on voimassa 15 minuuttia.</div>
+   <div style="margin-top:auto;padding:0 18px 26px;"><button class="cta" id="done" style="margin:0;width:100%">Valmis</button></div>
+  </div>`;
+  document.getElementById('qrbox').appendChild(makeQR(220,'epassi-'+Date.now()));
+  document.getElementById('x').onclick=pop;
+  document.getElementById('done').onclick=pop;
+ }});
+}
+
+let histFilter='all';
+function renderHist(){
+ const list=S.tx.filter(t=>histFilter==='all'||t.c===histFilter);
+ const sum=S.tx.reduce((s,t)=>s+t.amt,0);
+ app.innerHTML=`
+ <div class="topbar"><div class="h1" style="font-size:26px;">Maksut</div>
+   <div class="iconbtn tap" id="dl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15181B" stroke-width="1.9"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+ </div>
+ <div class="chips">
+  <div class="chip ${histFilter==='all'?'on':''}" data-f="all">Kaikki</div>
+  ${S.ben.map(b=>`<div class="chip ${histFilter===b.id?'on':''}" data-f="${b.id}">${b.n}</div>`).join('')}
+ </div>
+ <div class="pad" style="padding-bottom:6px;font-size:12px;color:var(--mut)">Yhteensä ${fmt(sum)} · ${S.tx.length} maksua</div>
+ ${list.length?list.map(t=>txRow(t)).join(''):`<div style="text-align:center;padding:60px 30px;color:var(--mut);font-size:13.5px;">Ei maksuja tässä kategoriassa.</div>`}
+ <div style="height:20px"></div>`;
+ app.querySelectorAll('[data-f]').forEach(el=>el.onclick=()=>{histFilter=el.dataset.f;render();});
+ app.querySelectorAll('[data-tx]').forEach(el=>el.onclick=()=>openReceipt(el.dataset.tx));
+ document.getElementById('dl').onclick=()=>{exportCsv();toast('Tapahtumat viety (CSV)');};
+}
+
+function exportCsv(){
+ const rows=[['Päivä','Kauppias','Kate','Summa']].concat(S.tx.map(t=>[timeStr(t.t),t.m,t.c,(t.amt/100).toFixed(2)]));
+ dl('epassi-tapahtumat.csv','text/csv;charset=utf-8',rows.map(r=>r.join(';')).join('\n'));
+}
+
+function renderProfile(){
+ app.innerHTML=`
+ <div class="topbar"><div class="h1" style="font-size:26px;">Profiili</div></div>
+ <div class="phead"><div class="pava">AM</div>
+   <div><div style="font-size:17px;font-weight:800;letter-spacing:-.4px;">${S.user.name}</div>
+   <div style="font-size:12.5px;color:var(--mut);margin-top:2px;">${S.user.emp} · ${S.user.eid}</div></div>
+ </div>
+ <div class="sec"><h2>Etujen käyttö</h2><span style="font-size:11.5px;color:var(--mut)">Kausi 1.1.–31.12.2026</span></div>
+ <div class="pad">
+  ${S.ben.filter(b=>b.lim).map(b=>`<div style="margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;font-size:12.5px;"><span style="font-weight:700">${b.n}</span><span class="muted">${Math.round(b.used/100)} / ${Math.round(b.lim/100)} €</span></div>
+    <div class="bar"><i style="width:${Math.min(100,b.used/b.lim*100)}%;background:${b.c}"></i></div>
+  </div>`).join('')}
+ </div>
+ <div class="sec"><h2>Asetukset</h2></div>
+ <div class="srow"><span>Ilmoitukset</span><div class="sw ${S.settings.push?'on':''}" data-s="push"><i></i></div></div>
+ <div class="srow"><span>Kirjautuminen biometrialla</span><div class="sw ${S.settings.bio?'on':''}" data-s="bio"><i></i></div></div>
+ <div class="srow"><span>Kuitit sähköpostiin</span><div class="sw ${S.settings.mail?'on':''}" data-s="mail"><i></i></div></div>
+ <div class="srow" id="pinRow"><span>Vaihda PIN-koodi</span><span class="muted">›</span></div>
+ <div class="srow" id="topupRow"><span>Täydennä OmaRahaa</span><span class="muted">›</span></div>
+ <div class="srow" id="about"><span>Tietoa Epassista</span><span class="muted">v4.2.1</span></div>
+ <div class="srow" id="filesRow"><span>Projektin tiedostot</span><span class="muted">⇩</span></div>
+ <div class="srow" id="reset"><span style="color:#D93A00">Nollaa demo-tiedot</span><span class="muted">↺</span></div>
+ <div style="padding:18px"><button class="cta ghost" id="logout" style="margin:0;width:100%">Kirjaudu ulos</button></div>
+ <div class="demo-note">Demo-versio · ei oikeita veloituksia · käyttöpaikat Epassi Places -luettelosta</div>`;
+ app.querySelectorAll('[data-s]').forEach(el=>el.onclick=e=>{e.stopPropagation();S.settings[el.dataset.s]=!S.settings[el.dataset.s];save();render();});
+ document.getElementById('reset').onclick=()=>{localStorage.removeItem(LS);S=seed();save();toast('Demo-tiedot nollattu');render();};
+ document.getElementById('logout').onclick=()=>openLogin();
+ document.getElementById('topupRow').onclick=openTopup;
+ document.getElementById('filesRow').onclick=openFiles;
+ document.getElementById('about').onclick=()=>toast('Epassi · demo 1:1 -jäljitelmä');
+ document.getElementById('pinRow').onclick=()=>toast('PIN vaihdettu: 2580');
+}
+
+/* ---------- FILES ---------- */
+function buildFiles(){
+ const css=document.getElementById('app-css').textContent;
+ const js=document.getElementById('app-src').textContent;
+ const stage=document.querySelector('.stage').cloneNode(true);
+ stage.querySelector('#app').innerHTML='';
+ stage.querySelector('#tabbarSlot').innerHTML='';
+ const index=`<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FF5A00">
+<title>Epassi – prototyyppi</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+${stage.outerHTML}
+<script src="app.js"><\/script>
+</body>
+</html>`;
+ const data=JSON.stringify({schemaVersion:1,generatedAt:new Date().toISOString(),count:MERCH.length,
+   places:MERCH.map((m,i)=>({id:'local:'+i,name:m.n,address:m.a,city:m.city,categories:[m.c],lat:m.lat??null,lon:m.lon??null}))},null,2);
+ const readme=`# Epassi – prototyyppi\n\nInteraktiivinen 1:1-jäljitelmä Epassin mobiilisovelluksesta. Ei riippuvuuksia, ei buildia.\n\n## Ajo\n\nAvaa index.html selaimessa.\n\n## Tunnukset\n\nDemo-PIN: 2580 (mikä tahansa 4 numeroa käy).\n\n## Rakenne\n\n- index.html – kehys ja laitemockup\n- styles.css – kaikki tyylit\n- app.js – koko sovelluslogiikka ja näkymät\n- data/places.json – käyttöpaikat (Epassi Places -luettelosta)\n\n## Rajaukset\n\nTila on selaimen localStoragessa, maksut ovat simuloituja. Käyttöpaikkalista on ${MERCH.length} kohteen otos 45 450 kohteen luettelosta.\n`;
+ return {'index.html':index,'styles.css':css,'app.js':js,'data/places.json':data,'README.md':readme};
+}
+
+function openFiles(){
+ push({render(){
+  const f=buildFiles();
+  app.innerHTML=`<div class="sheet">
+   <div class="sh-top"><button class="xbtn" id="x">${xIcon()}</button><div class="sh-title">Projektin tiedostot</div></div>
+   <div class="pad" style="font-size:12.5px;color:var(--mut);line-height:1.5">Itsenäinen prototyyppi. Avaa <b>index.html</b> selaimessa – ei asennusta, ei riippuvuuksia.</div>
+   <div style="margin:14px 18px;border:1px solid var(--line);border-radius:16px;overflow:hidden">
+     ${Object.entries(f).map(([k,v])=>`<div class="filerow" data-f="${k}"><span>${k.split('/').pop()}</span><span class="sz">${(new Blob([v]).size/1024).toFixed(1)} kt</span><span class="muted">⇩</span></div>`).join('')}
+   </div>
+   <div style="margin-top:auto;padding:0 18px 26px;display:flex;gap:10px">
+     <button class="cta" id="zip" style="margin:0;flex:1">Lataa ZIP</button>
+     <button class="cta ghost" id="all" style="margin:0;width:auto;padding:17px 16px;font-size:14px">Kaikki erikseen</button>
+   </div>
+  </div>`;
+  document.getElementById('x').onclick=pop;
+  app.querySelectorAll('[data-f]').forEach(el=>el.onclick=()=>{
+   const k=el.dataset.f; dl(k.split('/').pop(),'text/plain;charset=utf-8',f[k]); toast('Ladattu: '+k);
+  });
+  document.getElementById('all').onclick=()=>{
+   Object.entries(f).forEach(([k,v],i)=>setTimeout(()=>dl(k.split('/').pop(),'text/plain;charset=utf-8',v),i*300));
+   toast('Ladataan kaikki tiedostot');
+  };
+  document.getElementById('zip').onclick=async()=>{
+   if(!window.JSZip){ toast('ZIP-kirjasto ei latautunut – käytä erillisiä latauksia'); return; }
+   const zip=new JSZip();
+   Object.entries(f).forEach(([k,v])=>zip.file(k,v));
+   const blob=await zip.generateAsync({type:'blob'});
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement('a'); a.href=url; a.download='epassi-prototyyppi.zip';
+   document.body.appendChild(a); a.click(); a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),3000);
+   toast('ZIP ladattu');
+  };
+ }});
+}
+
+function push(v){stack.push(v);render();}
+function pop(){stack.pop();render();}
+const xIcon=()=>`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#15181B" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18" stroke-linecap="round"/></svg>`;
+
+function openTopup(){
+ push({render(){
+  app.innerHTML=`<div class="sheet">
+   <div class="sh-top"><button class="xbtn" id="x">${xIcon()}</button><div class="sh-title">Täydennä OmaRahaa</div><div class="pill">${fmt(benOf('own').b)}</div></div>
+   <div class="pad" style="padding-top:10px;font-size:13px;color:var(--mut);line-height:1.5">OmaRaha on henkilökohtaista rahaa, jolla voit täydentää etuja. Saldoa voi käyttää missä tahansa Epassi-käyttöpaikassa.</div>
+   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:20px 18px">
+     ${[1000,2000,5000].map(v=>`<button class="cta" data-v="${v}" style="margin:0;width:100%;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none;padding:18px 0;font-size:16px">${v/100} €</button>`).join('')}
+   </div>
+   <div class="sumcard"><div class="sumrow"><span class="k">Maksutapa</span><span class="v">Visa •••• 4921</span></div></div>
+   <div style="margin-top:auto;padding:0 18px 26px;font-size:11px;color:#9AA0A6;text-align:center">Demo: lataus veloitettaisiin heti.</div>
+  </div>`;
+  document.getElementById('x').onclick=pop;
+  app.querySelectorAll('[data-v]').forEach(el=>el.onclick=()=>{
+   const v=+el.dataset.v; benOf('own').b+=v;
+   S.tx.unshift({id:'t'+Date.now(),m:'OmaRahan lataus',a:'Visa •••• 4921',c:'own',amt:v,t:new Date().toISOString(),code:code(),topup:true});
+   save(); haptic(); pop(); toast('OmaRahaa lisätty '+fmt(v));
+  });
+ }});
+}
+
+function openMap(){
+ push({render(){
+  const pts=MERCH.map((m,i)=>({m,i})).filter(o=>o.m.lat&&dist(o.m)<4);
+  const lats=pts.map(o=>o.m.lat).concat([ME.lat]), lons=pts.map(o=>o.m.lon).concat([ME.lon]);
+  const minLat=Math.min(...lats),maxLat=Math.max(...lats),minLon=Math.min(...lons),maxLon=Math.max(...lons);
+  const px=v=>8+((v-minLon)/((maxLon-minLon)||1))*84, py=v=>92-((v-minLat)/((maxLat-minLat)||1))*84;
+  app.innerHTML=`<div class="sheet">
+   <div class="sh-top"><button class="xbtn" id="x">${xIcon()}</button><div class="sh-title">Kartta</div><div class="pill">${fmt(total())}</div></div>
+   <div class="chips"><div class="chip on">Lähellä sinua</div><div class="chip">Suosikit</div></div>
+   <div class="mapwrap" id="map">
+     <svg class="grid" viewBox="0 0 100 100" preserveAspectRatio="none">
+       <g stroke="#E1E6E0" stroke-width=".4"><path d="M0 20h100M0 40h100M0 60h100M0 80h100M20 0v100M40 0v100M60 0v100M80 0v100"/></g>
+       <path d="M0 62 C25 58 40 68 60 60 S85 52 100 56" stroke="#CBD7E8" stroke-width="4" fill="none"/>
+       <path d="M52 0 C56 30 48 60 58 100" stroke="#E7DFD2" stroke-width="3" fill="none"/>
+     </svg>
+     <div class="you" style="left:${px(ME.lon)}%;top:${py(ME.lat)}%"></div>
+     ${pts.map(o=>`<div class="pin" data-i="${o.i}" style="left:${px(o.m.lon)}%;top:${py(o.m.lat)}%"><b><span>${o.m.n[0]}</span></b></div>`).join('')}
+     <div class="mapcard" id="mcard"><div class="mico">K</div><div><div class="nm" style="font-size:13px">Valitse käyttöpaikka</div><div class="sub">${pts.length} paikkaa 4 km säteellä</div></div></div>
+   </div>
+  </div>`;
+  document.getElementById('x').onclick=pop;
+  app.querySelectorAll('.pin').forEach(p=>p.onclick=()=>{
+   const m=MERCH[+p.dataset.i]; haptic();
+   app.querySelectorAll('.pin').forEach(x=>x.classList.remove('sel')); p.classList.add('sel');
+   const b=benOf(m.c);
+   document.getElementById('mcard').innerHTML=`<div class="mico" style="background:${b.bg};color:${b.c}">${m.n[0]}</div>
+     <div style="flex:1"><div class="nm" style="font-size:13px">${m.n}</div><div class="sub">${m.a} · ${distStr(m)}</div></div>
+     <button class="cta" id="go" style="margin:0;width:auto;padding:10px 16px;font-size:13px;border-radius:99px">Maksa</button>`;
+   document.getElementById('go').onclick=()=>openPay(+p.dataset.i);
+  });
+ }});
+}
+
+function openPay(mi,catId){
+ pay={mi:mi??null,cat:catId||(mi!=null?MERCH[mi].c:'lunch'),amount:0,dec:false,own:false};
+ if(mi!=null){ pay.merch=MERCH[mi]; return stepAmount(); }
+ stepMerch();
+}
+
+function filtered(){
+ let list=MERCH.map((m,i)=>({m,i,d:dist(m)}));
+ if(mode==='near') list=list.filter(o=>o.d!=null&&o.d<4).sort((a,b)=>a.d-b.d);
+ else if(mode!=='all') list=list.filter(o=>o.m.city===mode);
+ if(q) list=list.filter(o=>(o.m.n+' '+o.m.a+' '+o.m.city).toLowerCase().includes(q.toLowerCase()));
+ if(mode==='all'&&!q) list=list.sort((a,b)=>a.m.n.localeCompare(b.m.n,'fi'));
+ return list;
+}
+function listHtml(){
+ const res=filtered();
+ return res.length?res.map(({m,i})=>{
+   const b=benOf(m.c);
+   return `<div class="mrow" data-i="${i}"><div class="mico" style="background:${b.bg};color:${b.c}">${m.n[0]}</div>
+    <div><div class="nm">${m.n}</div><div class="sub">${m.a} · ${distStr(m)}</div></div>
+    <div class="val">${b.n}</div></div>`;
+ }).join(''):`<div style="padding:40px 20px;text-align:center;color:var(--mut);font-size:13px">Ei tuloksia</div>`;
+}
+function bindList(){
+ document.querySelectorAll('#mlist [data-i]').forEach(el=>el.onclick=()=>{
+   pay.mi=+el.dataset.i; pay.merch=MERCH[pay.mi]; pay.cat=pay.merch.c; pay.amount=0; haptic(); stepAmount();
+ });
+}
+
+function stepMerch(){
+ push({render(){
+  app.innerHTML=`<div class="sheet">
+   <div class="sh-top"><button class="xbtn" id="x">${xIcon()}</button><div class="sh-title">Maksa</div><div class="pill">${fmt(total())}</div></div>
+   <div class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8A9096" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4" stroke-linecap="round"/></svg><input id="q" placeholder="Hae käyttöpaikka" autocomplete="off"></div>
+   <div class="chips">${[['near','Lähellä'],['Helsinki','Helsinki'],['Tampere','Tampere'],['Kouvola','Kouvola'],['all','Kaikki']].map(([k,l])=>`<div class="chip ${mode===k?'on':''}" data-m="${k}">${l}</div>`).join('')}</div>
+   <div id="mlist" style="overflow-y:auto;flex:1;"></div>
+  </div>`;
+  document.getElementById('mlist').innerHTML=listHtml(); bindList();
+  document.getElementById('q').oninput=e=>{q=e.target.value;document.getElementById('mlist').innerHTML=listHtml();bindList();};
+  app.querySelectorAll('[data-m]').forEach(el=>el.onclick=()=>{
+   mode=el.dataset.m; haptic();
+   app.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x.dataset.m===mode));
+   document.getElementById('mlist').innerHTML=listHtml(); bindList();
+  });
+  document.getElementById('x').onclick=()=>{stack=[];render();};
+ }});
+}
+
+function avail(){ const b=benOf(pay.cat); return pay.cat==='own' ? b.b : b.b + (pay.own?benOf('own').b:0); }
+
+function stepAmount(){
+ push({render(){
+  const b=benOf(pay.cat), over=pay.amount>avail();
+  app.innerHTML=`<div class="sheet">
+   <div class="sh-top"><button class="xbtn" id="x">${xIcon()}</button><div class="sh-title" style="font-size:14.5px;line-height:1.25">${pay.merch.n}</div><div class="pill">${fmt(total())}</div></div>
+   <div style="padding:6px 18px 0;font-size:11.5px;color:var(--mut)">${pay.merch.a}</div>
+   <div class="chips" style="margin-top:8px">${S.ben.filter(x=>x.id!=='own').map(b2=>`<div class="chip ${pay.cat===b2.id?'on':''}" data-c="${b2.id}" ${b2.b<=0?'style="opacity:.45"':''}>${b2.n} ${fmt(b2.b)}</div>`).join('')}<div class="chip ${pay.cat==='own'?'on':''}" data-c="own">OmaRaha ${fmt(benOf('own').b)}</div></div>
+   <div class="amount-box">
+     <div class="amount">${pay.amount?fmt(pay.amount).replace(' €',''):'0'}<span class="cur"> €</span></div>
+     <div class="amount-hint ${over?'warn':''}">${over?`Ylittää saldon (${fmt(avail())})`:`${b.n} · jäljellä ${fmt(avail())}`}</div>
+   </div>
+   <div class="quick">${[500,1000,1500,3000].map(v=>`<button data-q="${v}">${v/100} €</button>`).join('')}</div>
+   <div class="keypad">
+     ${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}
+     <button data-k=",">,</button><button data-k="0">0</button>
+     <button class="bs" data-k="bs"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#15181B" stroke-width="1.9"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9L3 12l6-7Z"/><path d="m12 9 5 6m0-6-5 6" stroke-linecap="round"/></svg></button>
+   </div>
+   ${over&&pay.cat!=='own'?`<button class="cta ghost" id="useOwn" style="margin:10px 18px 0;width:calc(100% - 36px);padding:12px;font-size:13px">Täydennä OmaRahalla (${fmt(Math.max(0,pay.amount-benOf(pay.cat).b))})</button>`:''}
+   <button class="cta" id="next" ${!pay.amount||over?'disabled':''} style="margin-top:10px">Jatka</button>
+  </div>`;
+  const refresh=()=>{
+   const b2=benOf(pay.cat), o=pay.amount>avail();
+   app.querySelector('.amount').innerHTML=(pay.amount?fmt(pay.amount).replace(' €',''):'0')+'<span class="cur"> €</span>';
+   const h=app.querySelector('.amount-hint');
+   h.className='amount-hint '+(o?'warn':''); h.textContent=o?`Ylittää saldon (${fmt(avail())})`:`${b2.n} · jäljellä ${fmt(avail())}`;
+   document.getElementById('next').disabled=!pay.amount||o;
+   const uo=document.getElementById('useOwn');
+   if(uo)uo.textContent=`Täydennä OmaRahalla (${fmt(Math.max(0,pay.amount-b2.b))})`;
+  };
+  app.querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{
+   const k=el.dataset.k; haptic();
+   if(k==='bs'){ pay.amount=Math.floor(pay.amount/10); if(pay.amount%100===0)pay.dec=false; }
+   else if(k===','){ pay.dec=true; }
+   else if(pay.dec){ if(pay.amount%100===0)pay.amount+=+k*10; else if(pay.amount%10===0)pay.amount+=+k; }
+   else if(pay.amount<100000) pay.amount=pay.amount*10+ +k*100;
+   refresh();
+  });
+  app.querySelectorAll('[data-q]').forEach(el=>el.onclick=()=>{pay.amount=+el.dataset.q;haptic();refresh();});
+  app.querySelectorAll('[data-c]').forEach(el=>el.onclick=()=>{pay.cat=el.dataset.c;pay.own=el.dataset.c==='own';haptic();stepAmount();});
+  const uo=document.getElementById('useOwn'); if(uo)uo.onclick=()=>{pay.own=true;haptic();stepAmount();};
+  document.getElementById('x').onclick=()=>{stack.pop();stack.pop();render();};
+  document.getElementById('next').onclick=()=>{ if(!pay.amount)return; stepSummary(); };
+ }});
+}
+
+function stepSummary(){
+ push({render(){
+  const b=benOf(pay.cat), own=(pay.own&&pay.cat!=='own')?Math.max(0,pay.amount-b.b):0;
+  app.innerHTML=`<div class="sheet">
+   <div class="sh-top"><button class="xbtn" id="x">${xIcon()}</button><div class="sh-title">Vahvista maksu</div></div>
+   <div class="sumcard">
+     <div class="sumrow"><span class="k">Kauppias</span><span class="v">${pay.merch.n}</span></div>
+     <div class="sumrow"><span class="k">Osoite</span><span class="v" style="font-weight:500;color:var(--mut)">${pay.merch.a}</span></div>
+     <div class="sumrow"><span class="k">Etu</span><span class="v">${b.n}</span></div>
+     <div class="sumrow"><span class="k">Saldo ennen</span><span class="v">${fmt(b.b)}</span></div>
+     ${own?`<div class="sumrow"><span class="k">OmaRaha</span><span class="v">${fmt(own)}</span></div>`:''}
+     <div class="sumrow"><span class="k">Saldo jälkeen</span><span class="v">${fmt(Math.max(0,b.b-pay.amount))}</span></div>
+     <div class="sumrow tot"><span class="k" style="color:var(--ink);font-weight:700">Summa</span><span class="v">${fmt(pay.amount)}</span></div>
+   </div>
+   <div class="slide" id="slide">
+     <div class="fill"></div><div class="lbl">Liu'uta maksaaksesi</div>
+     <div class="knob"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF5A00" stroke-width="2.6"><path d="M4 12h16M14 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+   </div>
+  </div>`;
+  document.getElementById('x').onclick=pop;
+  const sl=document.getElementById('slide'), knob=sl.querySelector('.knob'), fill=sl.querySelector('.fill'), lbl=sl.querySelector('.lbl');
+  let dragging=false, startX=0, pos=0, w=0, done=false;
+  const set=p=>{ pos=Math.max(0,Math.min(w,p)); knob.style.left=(5+pos)+'px'; fill.style.width=(pos+55)+'px'; lbl.style.opacity=String(Math.max(0,1-pos/(w*0.5))); };
+  sl.addEventListener('pointerdown',e=>{
+   if(done)return; dragging=true; w=sl.clientWidth-60; startX=e.clientX-pos;
+   sl.setPointerCapture(e.pointerId); knob.style.transition='none'; fill.style.transition='none';
+  });
+  sl.addEventListener('pointermove',e=>{ if(!dragging)return; set(e.clientX-startX); });
+  const end=()=>{
+   if(!dragging||done)return; dragging=false;
+   knob.style.transition='left .18s ease'; fill.style.transition='width .18s ease';
+   if(pos>w*0.72){ done=true; set(w); sl.classList.add('done'); haptic(); setTimeout(stepProcess,180); }
+   else { set(0); lbl.style.opacity='1'; }
+  };
+  sl.addEventListener('pointerup',end); sl.addEventListener('pointercancel',end);
+ }});
+}
+
+function stepProcess(){
+ push({render(){
+  app.innerHTML=`<div class="sheet"><div class="proc">
+    <div class="spin"></div>
+    <div style="font-size:14px;font-weight:700">Käsitellään maksua…</div>
+    <div style="font-size:12px;color:var(--mut)">${pay.merch.n}</div>
+  </div></div>`;
+  setTimeout(commit,1400);
+ }});
+}
+
+function commit(){
+ const b=benOf(pay.cat);
+ let rest=pay.amount;
+ const fromB=Math.min(b.b,rest); b.b-=fromB; b.used+=fromB; rest-=fromB;
+ if(rest>0){ const o=benOf('own'); o.b=Math.max(0,o.b-rest); }
+ const t={id:'t'+Date.now(),m:pay.merch.n,a:pay.merch.a,c:pay.cat,amt:pay.amount,t:new Date().toISOString(),code:code(),own:rest>0};
+ S.tx.unshift(t); save(); haptic();
+ pay.left=900;
+ stack=[{render:()=>renderSuccess(t)}]; renderSuccess(t);
+}
+
+function renderSuccess(t){
+ const b=benOf(t.c);
+ tabSlot.innerHTML='';
+ app.innerHTML=`<div class="success">
+  <div class="suc-top">
+    <button class="xbtn" id="x">${xIcon()}</button>
+    <div class="pill">${fmt(total())}</div>
+  </div>
+  <div class="suc-logo"><div class="logo">epassi<span class="dot"></span></div></div>
+  <div class="suc-mid">
+    <div class="checkline"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m4 12.5 5 5L20 6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>MAKSU HYVÄKSYTTY</div>
+    <div class="merchant">${t.m}</div>
+    <div class="bigamt">${fmt(t.amt)}</div>
+    <div class="kuitlink" id="kuitti">Kuitti
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 5 7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+  <div class="details">
+    <div class="drow"><span class="k">Vahvistuskoodi</span><span class="v">${t.code}</span></div>
+    <div class="drow"><span class="k">Henkilö</span><span class="v">${S.user.name.toUpperCase()}</span></div>
+    <div class="drow"><span class="k">Aika</span><span class="v">${timeStr(t.t)}</span></div>
+    <div class="drow" style="border-bottom:0"><span class="k">Voimassa</span><span class="v grn" id="cd">${Math.floor(pay.left/60)} min ${pay.left%60} s</span></div>
+  </div>
+  <div class="suc-foot"></div>
+  <svg class="sucpat" viewBox="0 0 400 104" preserveAspectRatio="none">
+    <path d="M0 104V58c58 0 58-38 116-38s58 38 116 38 58-38 116-38 52 17 52 17v67Z" fill="#FF8A1F" opacity=".55"/>
+    <path d="M0 104V80c44 0 66-32 110-32s60 32 104 32 66-32 110-32 56 13 76 21v35Z" fill="#FF5A00"/>
+    <path d="M0 104V94c50 0 70-21 112-21s58 21 108 21 62-21 108-21 52 9 72 15v16Z" fill="#F04A00"/>
+  </svg>
+ </div>`;
+ document.getElementById('x').onclick=()=>{clearInterval(cdTimer);go('home');toast('Maksu tallennettu');};
+ document.getElementById('kuitti').onclick=()=>{clearInterval(cdTimer);openReceipt(t.id);};
+ clearInterval(cdTimer);
+ cdTimer=setInterval(()=>{
+  pay.left--;
+  const el=document.getElementById('cd'); if(!el)return clearInterval(cdTimer);
+  if(pay.left<=0){el.textContent='Vanhentunut';el.style.color='#D93A00';clearInterval(cdTimer);return;}
+  el.textContent=`${Math.floor(pay.left/60)} min ${pay.left%60} s`;
+ },1000);
+}
+
+function openReceipt(id){
+ const t=S.tx.find(x=>x.id===id); if(!t)return;
+ const b=benOf(t.c);
+ push({render(){
+  const net=Math.round(t.amt/1.14), vat=t.amt-net;
+  app.innerHTML=`<div class="sheet">
+   <div class="sh-top"><button class="xbtn" id="x">${xIcon()}</button><div class="sh-title">Kuitti</div></div>
+   <div class="rcpt">
+     <div class="rcpt-h"><div class="logo" style="font-size:19px;margin-bottom:12px">epassi<span class="dot" style="margin-bottom:10px"></span></div>
+       <div class="m">${t.m}</div><div class="a">${t.a}</div></div>
+     <div class="rcpt-sep"></div>
+     <div class="rcpt-line"><span class="k">Päivämäärä</span><span>${timeStr(t.t)}</span></div>
+     <div class="rcpt-line"><span class="k">Maksutapa</span><span>Epassi ${b.n}</span></div>
+     <div class="rcpt-line"><span class="k">Vahvistuskoodi</span><span style="font-weight:700">${t.code}</span></div>
+     <div class="rcpt-line"><span class="k">Henkilö</span><span>${S.user.name}</span></div>
+     <div class="rcpt-line"><span class="k">Y-tunnus</span><span>2841623-1</span></div>
+     <div class="rcpt-sep"></div>
+     <div class="rcpt-line"><span>${b.n}-etu</span><span>${fmt(t.amt)}</span></div>
+     ${t.own?`<div class="rcpt-line"><span class="k">Sis. OmaRahaa</span><span class="muted">${fmt(t.amt)}</span></div>`:''}
+     <div class="rcpt-line"><span class="k">Sis. ALV 14 %</span><span class="muted">${fmt(vat)}</span></div>
+     <div class="rcpt-line"><span class="k">Veroton osuus</span><span class="muted">${fmt(net)}</span></div>
+     <div class="rcpt-sep"></div>
+     <div class="rcpt-total"><span>Yhteensä</span><span>${fmt(t.amt)}</span></div>
+     <div class="rcpt-note">Maksu on suoritettu Epassi-etuudella. Kuitti toimii tositteena ja on voimassa 15 minuuttia. Etusaldo maksun jälkeen: ${fmt(b.b)}.</div>
+     <div style="padding:18px"><button class="cta ghost" id="dl" style="margin:0;width:100%">Lataa kuitti</button></div>
+   </div>
+  </div>`;
+  document.getElementById('x').onclick=pop;
+  document.getElementById('dl').onclick=()=>{
+   const txt=`EPASSI-KUITTU\n${t.m}\n${t.a}\n\nPäivä: ${timeStr(t.t)}\nMaksutapa: Epassi ${b.n}\nKoodi: ${t.code}\nHenkilö: ${S.user.name}\n\nYhteensä: ${fmt(t.amt)}\nSis. ALV 14%: ${fmt(vat)}\n\nTositenumero: ${t.id}\n`;
+   dl('epassi-kuitti-'+t.code+'.txt','text/plain;charset=utf-8',txt); toast('Kuitti ladattu');
+  };
+ }});
+}
+
+function dl(name,type,data){
+ const blob=new Blob([data],{type}), url=URL.createObjectURL(blob);
+ const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+
+function openLogin(){
+ stack=[]; tabSlot.innerHTML='';
+ app.innerHTML=`<div class="login">
+   <div class="logo">epassi<span class="dot"></span></div>
+   <p>Kirjaudu sisään<br>työsuhde-etuihisi</p>
+   <div class="dots" id="dots">${[0,1,2,3].map(()=>'<i></i>').join('')}</div>
+   <div class="pinpad" style="margin-top:16px">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-p="${n}">${n}</button>`).join('')}<button class="bs"></button><button data-p="0">0</button><button class="bs" id="pbs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15181B" stroke-width="1.9"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9L3 12l6-7Z"/><path d="m12 9 5 6m0-6-5 6" stroke-linecap="round"/></svg></button></div>
+   <div style="font-size:11px;color:#9AA0A6;margin-top:14px">Demo-PIN: 2580</div>
+ </div>`;
+ let pin='';
+ const dots=[...document.querySelectorAll('#dots i')];
+ const paint=()=>dots.forEach((d,i)=>d.classList.toggle('f',i<pin.length));
+ app.querySelectorAll('[data-p]').forEach(el=>el.onclick=()=>{
+  if(pin.length>=4)return; pin+=el.dataset.p; haptic(); paint();
+  if(pin.length===4) setTimeout(()=>{tab='home';stack=[];render();toast('Tervetuloa takaisin, Aino');},260);
+ });
+ document.getElementById('pbs').onclick=()=>{pin=pin.slice(0,-1);paint();};
+}
+
+function tickClock(){const d=now();document.getElementById('clock').textContent=String(d.getHours()).padStart(2,'0')+'.'+String(d.getMinutes()).padStart(2,'0');}
+tickClock(); setInterval(tickClock,20000);
+openLogin();
+})();
+```
+
+**`data/places.json`**
+
+```json
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-06T00:00:00.000Z",
+  "count": 67,
+  "places": [
+    {"id":"local:0","name":"McDonald's Helsinki Ala-Tikkurila","address":"Ala-Tikkurilantie 2, 00620 Helsinki","city":"Helsinki","categories":["lunch"],"lat":60.2495,"lon":24.874},
+    {"id":"local:1","name":"K-Market Kamppi","address":"Urho Kekkosen katu 1, 00100 Helsinki","city":"Helsinki","categories":["lunch"],"lat":60.1678,"lon":24.9318},
+    {"id":"local:2","name":"Unicafe Ylioppilastalo","address":"Mannerheimintie 3, 00100 Helsinki","city":"Helsinki","categories":["lunch"],"lat":60.1696,"lon":24.94},
+    {"id":"local:3","name":"Espresso House Aleksanterinkatu","address":"Aleksanterinkatu 36, 00100 Helsinki","city":"Helsinki","categories":["lunch"],"lat":60.169,"lon":24.9465},
+    {"id":"local:4","name":"Fazer Café Kluuvikatu","address":"Kluuvikatu 3, 00100 Helsinki","city":"Helsinki","categories":["lunch"],"lat":60.1685,"lon":24.9468},
+    {"id":"local:5","name":"3 Balance","address":"Helsinki","city":"Helsinki","categories":["well"],"lat":60.17,"lon":24.94},
+    {"id":"local:6","name":"101 Basketball Team Ry","address":"Helsinki","city":"Helsinki","categories":["sport"],"lat":60.1834,"lon":24.9257},
+    {"id":"local:7","name":"Finnkino Tennispalatsi","address":"Salomonkatu 15, 00100 Helsinki","city":"Helsinki","categories":["culture"],"lat":60.169,"lon":24.933},
+    {"id":"local:8","name":"Ateneum","address":"Kaivokatu 2, 00100 Helsinki","city":"Helsinki","categories":["culture"],"lat":60.1703,"lon":24.9443},
+    {"id":"local:9","name":"Kansallisooppera","address":"Helsinginkatu 58, 00251 Helsinki","city":"Helsinki","categories":["culture"],"lat":60.1826,"lon":24.9286},
+    {"id":"local:10","name":"EasyFit Kamppi","address":"Runeberginkatu 6, 00100 Helsinki","city":"Helsinki","categories":["sport"],"lat":60.168,"lon":24.927},
+    {"id":"local:11","name":"Uimahalli Yrjönkatu","address":"Yrjönkatu 21, 00100 Helsinki","city":"Helsinki","categories":["sport"],"lat":60.1687,"lon":24.9385},
+    {"id":"local:12","name":"Terveystalo Kamppi","address":"Jaakonkatu 3, 00100 Helsinki","city":"Helsinki","categories":["well"],"lat":60.1665,"lon":24.931},
+    {"id":"local:13","name":"HSL Matkakortti","address":"Helsingin seutu","city":"Helsinki","categories":["commute"],"lat":60.1712,"lon":24.941},
+    {"id":"local:14","name":"1-Zhuang Yuan Lou Ravintola","address":"Tampere","city":"Tampere","categories":["lunch"]},
+    {"id":"local:15","name":"1130211 Prisma Koivistonkylä","address":"Lempääläntie 21, 33820 Tampere","city":"Tampere","categories":["lunch"]},
+    {"id":"local:16","name":"Bacaro Doppio Tampere Sokos","address":"Tampere","city":"Tampere","categories":["lunch"]},
+    {"id":"local:17","name":"Kortteliravintola Kalevan Hertta Tampere","address":"Tampere","city":"Tampere","categories":["lunch"]},
+    {"id":"local:18","name":"Coffee House Tampere","address":"Tampere","city":"Tampere","categories":["lunch"]},
+    {"id":"local:19","name":"Puisto Ravintola Tampere","address":"Tampere","city":"Tampere","categories":["lunch"]},
+    {"id":"local:20","name":"10th planet Tampere","address":"Lempäälä","city":"Tampere","categories":["sport"]},
+    {"id":"local:21","name":"0510450 Ravintola Raveliini","address":"Kouvola","city":"Kouvola","categories":["lunch"]},
+    {"id":"local:22","name":"0510454 Lammenranta Kitchen & Bar","address":"Kouvola","city":"Kouvola","categories":["lunch"]},
+    {"id":"local:23","name":"1+1 Restaurant","address":"Kouvola","city":"Kouvola","categories":["lunch"]},
+    {"id":"local:24","name":"0510636 Tykkimäki Actionpark","address":"Kouvola","city":"Kouvola","categories":["sport"]},
+    {"id":"local:25","name":"0510880 Prisma Kouvola","address":"Tommolankatu 9, 45130 Kouvola","city":"Kouvola","categories":["well"]},
+    {"id":"local:26","name":"0524216 Amarillo Mikkeli","address":"Mikkeli","city":"Mikkeli","categories":["lunch"]},
+    {"id":"local:27","name":"0524220 Gastropub Eino","address":"Mikkeli","city":"Mikkeli","categories":["lunch"]},
+    {"id":"local:28","name":"0524235 Frans & Michelle Mikkeli","address":"Mikkeli","city":"Mikkeli","categories":["lunch"]},
+    {"id":"local:29","name":"0524254 Ravintola Greeneri","address":"Mikkeli","city":"Mikkeli","categories":["lunch"]},
+    {"id":"local:30","name":"0524264 Bistro Sisu Mikkeli","address":"Mikkeli","city":"Mikkeli","categories":["lunch"]},
+    {"id":"local:31","name":"101Brisket","address":"Mikkeli","city":"Mikkeli","categories":["lunch"]},
+    {"id":"local:32","name":"0524286 Ravintola Majakka","address":"Savonlinna","city":"Savonlinna","categories":["lunch"]},
+    {"id":"local:33","name":"0524295 Perlina di Castello Savonlinna","address":"Savonlinna","city":"Savonlinna","categories":["lunch"]},
+    {"id":"local:34","name":"0524296 Ravintola Muikkuterassi","address":"Savonlinna","city":"Savonlinna","categories":["lunch"]},
+    {"id":"local:35","name":"0530246 Kehruuhuone","address":"Lappeenranta","city":"Lappeenranta","categories":["lunch"]},
+    {"id":"local:36","name":"0530319 VENN Lappeenranta","address":"Lappeenranta","city":"Lappeenranta","categories":["lunch"]},
+    {"id":"local:37","name":"06 tori kebab pizzeria","address":"Pori","city":"Pori","categories":["lunch"]},
+    {"id":"local:38","name":"100Fit","address":"Pori","city":"Pori","categories":["well"]},
+    {"id":"local:39","name":"100-Askel","address":"Pori","city":"Pori","categories":["well"]},
+    {"id":"local:40","name":"0622113 Ravintola Sulo, Kajaani","address":"Kajaani","city":"Kajaani","categories":["lunch"]},
+    {"id":"local:41","name":"0622107 Rosso Kajaani","address":"Kajaani","city":"Kajaani","categories":["lunch"]},
+    {"id":"local:42","name":"0622260 Amarillo Vuokatti","address":"Sotkamo","city":"Sotkamo","categories":["lunch"]},
+    {"id":"local:43","name":"0622265 Kainuuravintola Kippo","address":"Sotkamo","city":"Sotkamo","categories":["lunch"]},
+    {"id":"local:44","name":"0643604 Ravintola Aittaranta","address":"Joensuu","city":"Joensuu","categories":["lunch"]},
+    {"id":"local:45","name":"0643618 Coffee House Joensuu","address":"Joensuu","city":"Joensuu","categories":["lunch"]},
+    {"id":"local:46","name":"0643623 Torero Joensuu","address":"Joensuu","city":"Joensuu","categories":["lunch"]},
+    {"id":"local:47","name":"013GYM","address":"Joensuu","city":"Joensuu","categories":["sport"]},
+    {"id":"local:48","name":"0643652 Koli Relax Spa","address":"Lieksa","city":"Lieksa","categories":["sport"]},
+    {"id":"local:49","name":"0643664 Ravintola Tervaskanto","address":"Lieksa","city":"Lieksa","categories":["lunch"]},
+    {"id":"local:50","name":"0643672 Ravintola Bomba","address":"Nurmes","city":"Nurmes","categories":["lunch"]},
+    {"id":"local:51","name":"0643673 Bomba Spa","address":"Nurmes","city":"Nurmes","categories":["sport"]},
+    {"id":"local:52","name":"005-Team ry","address":"Lahti","city":"Lahti","categories":["sport"]},
+    {"id":"local:53","name":"1st Gym Riihimäki","address":"Riihimäki","city":"Riihimäki","categories":["sport"]},
+    {"id":"local:54","name":"1st Gym Tervakoski","address":"Janakkala","city":"Janakkala","categories":["sport"]},
+    {"id":"local:55","name":"105 Dance Complex Oy","address":"Kotka","city":"Kotka","categories":["sport"]},
+    {"id":"local:56","name":"0510227 Prisma Kotka","address":"Hakamäentie 1, 48400 Kotka","city":"Kotka","categories":["well"]},
+    {"id":"local:57","name":"10Bikes eBike rental","address":"Turku","city":"Turku","categories":["sport"]},
+    {"id":"local:58","name":"100fysio","address":"Rauma","city":"Rauma","categories":["sport"]},
+    {"id":"local:59","name":"1 JES! Training","address":"Espoo","city":"Espoo","categories":["sport"]},
+    {"id":"local:60","name":"& Espoon teatteri","address":"Espoo","city":"Espoo","categories":["culture"]},
+    {"id":"local:61","name":"1:1 Diet Cambridge Corner","address":"Pietarsaari","city":"Pietarsaari","categories":["well"]},
+    {"id":"local:62","name":"1:1 Diet Cambridge Ohjelma Kuopio","address":"Kuopio","city":"Kuopio","categories":["well"]},
+    {"id":"local:63","name":"1:1 Diet Cambridge Ohjelma Oulu","address":"Oulu","city":"Oulu","categories":["well"]},
+    {"id":"local:64","name":"0510454 Lammenranta Kitchen & Bar liikuntaetu","address":"Kouvola","city":"Kouvola","categories":["sport"]},
+    {"id":"local:65","name":"0622280 Break Sokos Hotel Vuokatti SporttiPassi","address":"Sotkamo","city":"Sotkamo","categories":["sport"]},
+    {"id":"local:66","name":"0823136 ABC Hesburger Tuira","address":"Oulu","city":"Oulu","categories":["lunch"]}
+  ]
+}
+```
+
+**`README.md`**
+
+```md
+# Epassi – prototyyppi
+
+Interactive replica of the Epassi mobile app. No dependencies, no build.
+
+Open index.html in a browser. Demo PIN: 2580 (any 4 digits work).
+
+State lives in localStorage, payments are simulated. The place list is a
+67-item sample of the 45,450-entry Epassi Places catalogue.
+```
+
+Two notes on wiring this up: `places.json` isn't read by `app.js` yet — the places are inlined in the `MERCH` constant. If you want it loaded from the JSON instead, say so and I'll swap the constant for a `fetch('data/places.json')` with a fallback, which also means you can edit the list without touching the code.
+
+Also, in the version running in this chat, `buildFiles()` reads the CSS and JS back out of the DOM, so `styles.css` here is the same rules minus that indirection. Copying the three files above straight to disk works identically.
